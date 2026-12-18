@@ -140,8 +140,9 @@ export function suggest(p, s) {
   const worst = best(channels(p, s, SCENARIOS.kotumser));
 
   if (!normal || normal.contrib <= 0) return { decision: 'ELE', reasons: ['Normal senaryoda hiçbir kanalda kâr kalmıyor'] };
-  const manual = CRITERIA.filter(c => !c.auto).some(c => p.ratings && p.ratings[c.key] != null && p.ratings[c.key] !== '');
-  if (!manual) return { decision: 'BEKLET', reasons: ['Kâr var ama kriter puanları (talep, rekabet, tedarikçi…) henüz girilmedi'] };
+  const unrated = CRITERIA.filter(c => !c.auto && !(p.ratings && p.ratings[c.key] != null && p.ratings[c.key] !== ''));
+  if (unrated.length === CRITERIA.filter(c => !c.auto).length) return { decision: 'BEKLET', reasons: ['Kâr var ama kriter puanları (talep, rekabet, tedarikçi…) henüz girilmedi'] };
+  if (unrated.length) return { decision: 'BEKLET', reasons: ['Puanlanmamış kriter: ' + unrated.map(c => c.label.replace(/ \(.*\)$/, '')).join(', '), 'Şu anki puan ' + sc.total + '/100 (puanlanmayanlar 0 sayılıyor)'] };
   if (sc.total < 40) return { decision: 'ELE', reasons: ['Puan ' + sc.total + '/100 (40 altı)'] };
   if (r.demand <= 1) return { decision: 'BEKLET', reasons: ['Türkiye talep kanıtı zayıf; önce talep doğrulanmalı'] };
 
@@ -189,14 +190,23 @@ export function migrateProduct(p) {
   return q;
 }
 
+// Varsayılan ayarlar. Satış giderleri araştırma raporundaki "normal" senaryodan (kendi site: ödeme %3,5, kargo 85 TL, reklam 120 TL).
+export const DEFAULT_SETTINGS = {
+  freight: 16, rate: 0, mode: 'auto', leadTimeDays: 10, safetyDays: 7, overstockDays: 90,
+  saleDefaults: { paymentFee: 3.5, cac: 120, ship: 85, mpCommission: 20, mpShip: 80, pack: 10, returnRate: 3 }
+};
+
 export function migrateDB(db) {
   const d = db && typeof db === 'object' ? db : {};
   return {
     products: Array.isArray(d.products) ? d.products.map(migrateProduct) : [],
     suppliers: Array.isArray(d.suppliers) ? d.suppliers : [],
-    sales: Array.isArray(d.sales) ? d.sales : [],
-    settings: { freight: 16, rate: 0, mode: 'auto', ...(d.settings || {}) },
-    version: 2
+    sales: Array.isArray(d.sales) ? d.sales.map(x => (x && !x.type ? { ...x, type: 'satis' } : x)) : [],
+    movements: Array.isArray(d.movements) ? d.movements : [],
+    orders: Array.isArray(d.orders) ? d.orders : [],
+    searches: Array.isArray(d.searches) ? d.searches : [],
+    settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}), saleDefaults: { ...DEFAULT_SETTINGS.saleDefaults, ...(d.settings?.saleDefaults || {}) } },
+    version: 3
   };
 }
 
