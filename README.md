@@ -10,6 +10,12 @@
 - **100 puan**: talep 25, kârlılık 20 (otomatik), rekabet 10, tedarikçi 10, stok dönüşü 10, lojistik 10 (otomatik), B2B 5, iade/kalite riski 5, pazarlanabilirlik 5.
 - **Karar önerisi** (SATIN AL / NUMUNE AL / BEKLET / ELE): talep kanıtı zayıfsa SATIN AL çıkmaz; SATIN AL için puan ≥70, kötümser senaryoda kâr, talep ≥3/5, doğrulanmış tedarikçi ve onaylı numune gerekir. Kullanıcının elle verdiği karar her zaman önceliklidir.
 
+## Ekranlar
+- **Ürün ara:** katalogda kelime + filtre (kategori, aşama, karar, stok durumu, en az puan/marj/katkı, en çok maliyet/ağırlık, numune, doğrulanmış tedarikçi) ve sıralama; `-kelime` hariç tutar. Pazarda ara: Türkçe ürün adından İngilizce (Alibaba) ve Çince (1688) anahtar kelime önerisi; Trendyol, Hepsiburada, n11 (çok satan sıralı), Amazon TR, Google Trends, TikTok, Instagram, Şikayetvar, Merter/Laleli/İSTOÇ toptan ve Çin tedarik bağlantıları. Hızlı fırsat hesabı, huniye ekleme, kayıtlı aramalar.
+- **Huni / Ürünler / Ürün kartı:** aşamalar, 100 puan, karar önerisi, kanal ve senaryo tablosu, ürün bazında stok-satış geçmişi.
+- **Stok ve sipariş:** stok defteri (giriş, satış, iade, fire, sayım düzeltmesi), Çin siparişleri (taslak → verildi → üretimde → yolda → depoda; depoya gelince stok girişi ve gerçek birim maliyet), kritik stok ve yeniden sipariş noktası = günlük satış × (tedarik süresi + emniyet günü), sipariş önerisi (MOQ dikkate alınır).
+- **Satışlar:** kanal bazında satış kaydı, iade (iade tutarı, iade kargosu, stoğa dönüş), 30 günlük kanal performansı, CSV.
+
 ## Araştırma verisini içe aktarma
 "İçe aktar" sekmesi `cin-arastirma/` klasöründeki CSV/JSON dosyalarını (ör. `urun-arastirmasi-*.json`, `birim-ekonomi-*.csv`) okur. Tanınan sütunlar: `urun/aday`, `kategori`, `agirlik_kg`, `cin_alis_usd_tahmin`, `satis_fiyati_tl`, `satis_fiyati` (aralık metni), `trendyol_komisyon`, `asama`, `sonuc`, `karar`, `neden`, `puan_100`, `id/no`. Aynı ürün (kod veya isim) güncellenir; elle verilen kararlar ve stok korunur.
 
@@ -24,4 +30,4 @@
 ```
 npm test
 ```
-`assets/calc.js` hesap çekirdeğidir ve tarayıcıdan bağımsız test edilir.
+`assets/calc.js` (maliyet, puan, karar, içe aktarma), `assets/search.js` (arama, çeviri sözlüğü, bağlantılar) ve `assets/stock.js` (stok, satış, iade, sipariş) tarayıcıdan bağımsız test edilir.

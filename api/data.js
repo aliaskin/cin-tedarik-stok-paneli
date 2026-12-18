@@ -4,6 +4,7 @@ import { json, guard } from './_lib.js';
 const PATH = 'private/app-data.json';
 const MAX_BYTES = 3_500_000; // Vercel istek sınırı 4,5 MB; güvenli pay bırakılır.
 const LIMITS = { products: 3000, suppliers: 3000, sales: 100000 };
+const OPTIONAL = { movements: 200000, orders: 20000, searches: 2000 };
 
 function validate(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return 'Geçersiz veri';
@@ -12,8 +13,14 @@ function validate(data) {
     if (data[k].length > LIMITS[k]) return k + ' kayıt sınırı aşıldı';
     if (data[k].some(x => !x || typeof x !== 'object' || Array.isArray(x))) return 'Geçersiz kayıt: ' + k;
   }
+  for (const [k, max] of Object.entries(OPTIONAL)) {
+    if (data[k] == null) continue;
+    if (!Array.isArray(data[k])) return 'Geçersiz veri: ' + k;
+    if (data[k].length > max) return k + ' kayıt sınırı aşıldı';
+    if (data[k].some(x => !x || typeof x !== 'object' || Array.isArray(x))) return 'Geçersiz kayıt: ' + k;
+  }
   if (data.settings != null && (typeof data.settings !== 'object' || Array.isArray(data.settings))) return 'Geçersiz ayarlar';
-  const allowed = new Set(['products', 'suppliers', 'sales', 'settings', 'version']);
+  const allowed = new Set(['products', 'suppliers', 'sales', 'settings', 'version', ...Object.keys(OPTIONAL)]);
   for (const k of Object.keys(data)) if (!allowed.has(k)) return 'Bilinmeyen alan: ' + k.slice(0, 40);
   return null;
 }
@@ -38,6 +45,14 @@ export default async function handler(req, res) {
       const data = req.body;
       const err = validate(data);
       if (err) return json(res, 400, { error: err });
+      // Eski sürüm bir sekme yeni alanları (hareket, sipariş, arama) göndermezse buluttakiler silinmesin.
+      const missing = Object.keys(OPTIONAL).filter(k => data[k] == null);
+      if (missing.length) {
+        try {
+          const b = await get(PATH, { access: 'private', useCache: false });
+          if (b) { const cur = await new Response(b.stream).json(); for (const k of missing) if (Array.isArray(cur?.[k])) data[k] = cur[k]; }
+        } catch {}
+      }
       const body = JSON.stringify(data);
       if (Buffer.byteLength(body) > MAX_BYTES) return json(res, 413, { error: 'Veri çok büyük' });
       const expected = req.headers['if-match'];
