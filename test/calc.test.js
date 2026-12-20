@@ -13,12 +13,11 @@ test('gelmiş maliyet = (Çin alış + kg × 16) × kur, vergi ayrıca eklenmez'
 
 test('kanal katkısı ve başabaş fiyatı', () => {
   const p = { china: 4, weight: 300, price: 1000, paymentFee: 3, cac: 100, ship: 60, pack: 10, returnRate: 2,
-    mpPrice: 900, mpCommission: 20, mpShip: 70, wholesalePrice: 600 };
+    wholesalePrice: 600 };
   const ch = Object.fromEntries(C.channels(p, S).map(c => [c.key, c]));
   // site: 1000 − 440 − 170 − 1000 × 5% = 340
   assert.equal(Math.round(ch.site.contrib), 340);
-  // pazaryeri: 900 − 440 − 80 − 900 × 22% = 182
-  assert.equal(Math.round(ch.pazaryeri.contrib), 182);
+  assert.equal(ch.pazaryeri, undefined); // Trendyol/pazaryeri satış kanalı yok
   assert.equal(Math.round(ch.toptan.contrib), 150);
   // başabaşta katkı sıfır olmalı
   const be = ch.site.breakEven;
@@ -116,4 +115,15 @@ test('stok devir süresi', () => {
 
 test('puanlanmamış ama kârlı ürün ELE değil BEKLET', () => {
   assert.equal(C.suggest({ china: 2, weight: 100, price: 800 }, S).decision, 'BEKLET');
+});
+
+test('eski pazaryeri fiyatı örnek fiyata dönüşür, kanal hesaba girmez', () => {
+  const m = C.migrateProduct({ id: 'x', name: 'y', mpPrice: 450, mpCommission: 21, mpShip: 80 });
+  assert.equal(m.mpPrice, undefined);
+  assert.equal(m.trPriceLow, 450);
+  assert.equal(m.price, 450);
+  assert.deepEqual(C.channels({ ...m, china: 2, weight: 100 }, S).map(c => c.key), ['site']);
+  const d = C.migrateDB({ settings: { saleDefaults: { mpCommission: 20, mpShip: 80, cac: 100 } } });
+  assert.equal(d.settings.saleDefaults.mpCommission, undefined);
+  assert.equal(d.settings.saleDefaults.cac, 100);
 });
