@@ -59,7 +59,6 @@ export function freightShare(p, s) {
 /**
  * Kanal bazında birim katkı. Yüzdeler satış fiyatı üzerinden, sabitler TL/adet.
  * site: kendi site (ödeme komisyonu + reklam + kargo + paket + iade payı)
- * pazaryeri: komisyon + pazaryeri kargosu + paket + iade payı
  * toptan: toptan fiyat − gelmiş maliyet − paket
  */
 export function channels(p, s, sc = SCENARIOS.normal) {
@@ -74,8 +73,6 @@ export function channels(p, s, sc = SCENARIOS.normal) {
   };
   add('site', 'Kendi site / sosyal', n(p.price) * sc.price,
     n(p.paymentFee) / 100 + ret, n(p.cac) * sc.cac + n(p.ship) + n(p.pack));
-  add('pazaryeri', 'Pazaryeri', n(p.mpPrice) * sc.price,
-    n(p.mpCommission) / 100 + ret, n(p.mpShip) + n(p.pack));
   add('toptan', 'B2B toptan', n(p.wholesalePrice) * sc.price, 0, n(p.pack));
   return out;
 }
@@ -101,7 +98,7 @@ export function autoProfit(p, s) {
 
 /** Lojistik puanı (0–5): kilo maliyetinin satış fiyatına oranı. */
 export function autoLogistics(p, s) {
-  const price = n(p.price) || n(p.mpPrice) || n(p.wholesalePrice);
+  const price = n(p.price) || n(p.wholesalePrice);
   if (!(price > 0) || !(n(p.weight) > 0)) return 0;
   const share = n(p.weight) / 1000 * n(s.freight) * n(s.rate) / price;
   return share <= 0.05 ? 5 : share <= 0.10 ? 4 : share <= 0.15 ? 3 : share <= 0.25 ? 2 : share <= 0.40 ? 1 : 0;
@@ -130,7 +127,7 @@ export function suggest(p, s) {
   const missing = [];
   if (!(n(p.china) > 0)) missing.push('Çin alış fiyatı');
   if (!(n(p.weight) > 0)) missing.push('ağırlık');
-  if (!(n(p.price) > 0 || n(p.mpPrice) > 0 || n(p.wholesalePrice) > 0)) missing.push('satış fiyatı');
+  if (!(n(p.price) > 0 || n(p.wholesalePrice) > 0)) missing.push('satış fiyatı');
   if (!(n(s.rate) > 0)) missing.push('kur');
   if (missing.length) return { decision: 'BEKLET', reasons: ['Eksik veri: ' + missing.join(', ')] };
 
@@ -184,6 +181,13 @@ export function migrateProduct(p) {
     q.notes = (q.notes ? q.notes + '\n' : '') + 'Eski "ek ithalat maliyeti": ' + n(q.importExtra) + ' ₺ (artık 16 USD/kg içinde sayılıyor).';
   }
   delete q.importExtra;
+  // Pazaryeri (Trendyol) satış kanalı kaldırıldı: eski pazaryeri fiyatı örnek fiyat olarak kalır.
+  if (n(q.mpPrice) > 0) {
+    if (!n(q.trPriceLow)) q.trPriceLow = n(q.mpPrice);
+    if (!n(q.trPriceHigh)) q.trPriceHigh = n(q.mpPrice);
+    if (!n(q.price)) q.price = n(q.mpPrice);
+  }
+  delete q.mpPrice; delete q.mpCommission; delete q.mpShip;
   delete q.evidence;
   q.stage = clamp(Math.round(n(q.stage) || 1), 1, 4);
   if (!DECISIONS.includes(q.decision)) q.decision = '';
@@ -193,11 +197,13 @@ export function migrateProduct(p) {
 // Varsayılan ayarlar. Satış giderleri araştırma raporundaki "normal" senaryodan (kendi site: ödeme %3,5, kargo 85 TL, reklam 120 TL).
 export const DEFAULT_SETTINGS = {
   freight: 16, rate: 0, mode: 'auto', leadTimeDays: 10, safetyDays: 7, overstockDays: 90,
-  saleDefaults: { paymentFee: 3.5, cac: 120, ship: 85, mpCommission: 20, mpShip: 80, pack: 10, returnRate: 3 }
+  saleDefaults: { paymentFee: 3.5, cac: 120, ship: 85, pack: 10, returnRate: 3 }
 };
 
 export function migrateDB(db) {
   const d = db && typeof db === 'object' ? db : {};
+  const sd = { ...DEFAULT_SETTINGS.saleDefaults, ...(d.settings?.saleDefaults || {}) };
+  delete sd.mpCommission; delete sd.mpShip;
   return {
     products: Array.isArray(d.products) ? d.products.map(migrateProduct) : [],
     suppliers: Array.isArray(d.suppliers) ? d.suppliers : [],
@@ -205,7 +211,7 @@ export function migrateDB(db) {
     movements: Array.isArray(d.movements) ? d.movements : [],
     orders: Array.isArray(d.orders) ? d.orders : [],
     searches: Array.isArray(d.searches) ? d.searches : [],
-    settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}), saleDefaults: { ...DEFAULT_SETTINGS.saleDefaults, ...(d.settings?.saleDefaults || {}) } },
+    settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}), saleDefaults: sd },
     version: 3
   };
 }
@@ -219,8 +225,7 @@ const ALIASES = {
   china: ['cin_alis_usd_tahmin', 'cin_alis_usd', 'cin_fiyat_usd', 'china_usd', 'china', 'fob_usd', 'exw_usd'],
   price: ['satis_fiyati_tl', 'site_fiyati_tl', 'price', 'satis_tl'],
   priceText: ['satis_fiyati', 'tr_fiyat', 'rakip_fiyat'],
-  mpPrice: ['pazaryeri_fiyati_tl', 'trendyol_fiyati_tl', 'mp_price'],
-  mpCommission: ['trendyol_komisyon', 'pazaryeri_komisyon', 'komisyon'],
+  refPrice: ['trendyol_fiyati_tl', 'trendyol_ornek_fiyat', 'pazaryeri_fiyati_tl', 'mp_price'],
   wholesalePrice: ['toptan_fiyat_tl', 'b2b_fiyat_tl', 'wholesale_price'],
   stage: ['asama', 'aşama', 'stage'],
   result: ['sonuc', 'sonuç'],
@@ -285,10 +290,9 @@ export function mapRow(row, meta = {}) {
     if (r) { out.trPriceLow = r.lo; out.trPriceHigh = r.hi; if (out.price === undefined) out.price = r.mid; }
     out.priceNote = String(ptext).slice(0, 200);
   }
-  const mp = pick(row, 'mpPrice'); if (mp !== undefined) out.mpPrice = n(mp);
-  const com = pick(row, 'mpCommission');
-  if (com !== undefined) { const c = n(com); out.mpCommission = c > 0 && c < 1 ? +(c * 100).toFixed(2) : c; }
-  if (out.mpCommission !== undefined && out.mpPrice === undefined && out.price > 0) out.mpPrice = out.price;
+  // Trendyol yalnızca örnek/rakip fiyat referansıdır, satış kanalı değildir.
+  const ref = pick(row, 'refPrice');
+  if (ref !== undefined && n(ref) > 0) { if (out.trPriceLow === undefined) out.trPriceLow = n(ref); if (out.trPriceHigh === undefined) out.trPriceHigh = n(ref); }
   const wh = pick(row, 'wholesalePrice'); if (wh !== undefined) out.wholesalePrice = n(wh);
   const st = stageOf(pick(row, 'stage'));
   const res = pick(row, 'result');

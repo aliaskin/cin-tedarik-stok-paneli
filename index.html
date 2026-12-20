@@ -8,7 +8,7 @@
 <div class="two" style="margin-top:12px"><div class="card"><h2 class="section">Dikkat isteyenler</h2><div id="alerts" class="muted">—</div></div><div class="card"><h2 class="section">Yoldaki siparişler</h2><div id="dashOrders" class="muted">Açık sipariş yok.</div></div></div>
 <div class="card" style="margin-top:12px"><div class="row"><h2 class="section">Araştırma hunisi</h2><button class="btn secondary small" data-tab-go="funnel">Huniyi aç</button></div><div class="grid" id="funnelStats"></div></div>
 <div class="two" style="margin-top:12px"><div class="card"><h2 class="section">Son 30 gün</h2><div class="grid g2" id="salesStats"></div></div><div class="card"><h2 class="section">Son satışlar</h2><div id="recentSales" class="muted">Henüz satış yok.</div></div></div>
-<div class="card" style="margin-top:12px"><h2 class="section">Hesap nasıl yapılıyor?</h2><p class="muted">Gelmiş maliyet = (Çin alış USD + ağırlık kg × <span id="freightNote">16</span> USD/kg) × kur. Kilo başı tutar Çin'den depoya teslim fiyattır; gümrük, ilave vergi ve KDV içindedir, ayrıca eklenmez. Kendi depon olduğu için depo kirası yok. Satış tarafında kanal bazında ödeme/pazaryeri komisyonu, reklam, kargo, paket ve iade payı düşülür. Gelir vergisi ve sabit giderler dahil değildir.</p></div></section>
+<div class="card" style="margin-top:12px"><h2 class="section">Hesap nasıl yapılıyor?</h2><p class="muted">Gelmiş maliyet = (Çin alış USD + ağırlık kg × <span id="freightNote">16</span> USD/kg) × kur. Kilo başı tutar Çin'den depoya teslim fiyattır; gümrük, ilave vergi ve KDV içindedir, ayrıca eklenmez. Kendi depon olduğu için depo kirası yok. Satış kanalları kendi site/sosyal medya ve B2B toptandır; ödeme komisyonu, reklam, kargo, paket ve iade payı düşülür. Trendyol yalnızca örnek fiyat referansıdır, satış kanalı olarak hesaba girmez. Gelir vergisi ve sabit giderler dahil değildir.</p></div></section>
 
 <!-- ÜRÜN ARA -->
 <section id="search" class="hide">
@@ -35,13 +35,13 @@
 <p class="sub" style="margin-top:0">Türkçe ürün adını yaz; İngilizce (Alibaba) ve Çince (1688) karşılıkları otomatik önerilir, istersen düzelt. Bağlantılar çok satan sıralamasıyla açılır.</p>
 <div class="formgrid"><div class="field full"><label for="qTr">Ürün (Türkçe)</label><input id="qTr" type="search" placeholder="Örn. saten pijama takımı" autocomplete="off"></div>
 <div class="field"><label for="qEn">İngilizce</label><input id="qEn" autocomplete="off"></div><div class="field"><label for="qZh">Çince</label><input id="qZh" autocomplete="off" lang="zh"></div>
-<div class="field"><label for="qMin">Fiyat aralığı (₺)</label><div class="pair"><input id="qMin" type="number" min="0" placeholder="en az" inputmode="numeric"><input id="qMax" type="number" min="0" placeholder="en çok" inputmode="numeric"></div></div></div>
+<div class="field"><label for="qMin">Örnek fiyat aralığı (₺)</label><div class="pair"><input id="qMin" type="number" min="0" placeholder="en az" inputmode="numeric"><input id="qMax" type="number" min="0" placeholder="en çok" inputmode="numeric"></div></div></div>
 <p id="qUnknown" class="sub"></p><div id="marketLinks"></div>
 <details class="block" open><summary>Hızlı fırsat hesabı</summary><div class="formgrid f4" style="margin-top:10px">
 <div class="field"><label for="hChina">Çin fiyatı (USD)</label><input id="hChina" type="number" min="0" step=".01" inputmode="decimal"></div>
 <div class="field"><label for="hWeight">Ambalajlı ağırlık (g)</label><input id="hWeight" type="number" min="0" inputmode="numeric"></div>
 <div class="field"><label for="hPrice">Türkiye satış fiyatı (₺)</label><input id="hPrice" type="number" min="0" inputmode="decimal"></div>
-<div class="field"><label for="hMp">Pazaryeri fiyatı (₺, boşsa aynı)</label><input id="hMp" type="number" min="0" inputmode="decimal"></div></div>
+</div>
 <div id="quickResult" class="sub">Çin fiyatı, ağırlık ve satış fiyatı gir. Satış giderleri Ayarlar'daki varsayılanlardan gelir.</div>
 <div class="actions" style="margin-top:10px"><button class="btn" data-action="addFromSearch">Huniye ekle (Aşama 1)</button><button class="btn secondary" data-action="saveSearch">Aramayı kaydet</button></div></details>
 <details class="block"><summary>Kayıtlı aramalar <span id="savedCount" class="mini"></span></summary><div id="savedSearches" class="sub">Kayıtlı arama yok.</div></details>
@@ -66,8 +66,8 @@
 <div class="field"><label for="researchDate">Araştırma tarihi</label><input id="researchDate" type="date"></div>
 <div class="field"><label for="kwEn">Anahtar kelime (İngilizce)</label><input id="kwEn" maxlength="120"></div>
 <div class="field"><label for="kwZh">Anahtar kelime (Çince)</label><input id="kwZh" maxlength="60" lang="zh"></div>
-<div class="field"><label for="trPriceLow">Türkiye rakip fiyatı, en düşük (₺)</label><input id="trPriceLow" type="number" min="0" step=".01" inputmode="decimal"></div>
-<div class="field"><label for="trPriceHigh">Türkiye rakip fiyatı, en yüksek (₺)</label><input id="trPriceHigh" type="number" min="0" step=".01" inputmode="decimal"></div>
+<div class="field"><label for="trPriceLow">Trendyol / rakip örnek fiyatı, en düşük (₺)</label><input id="trPriceLow" type="number" min="0" step=".01" inputmode="decimal"></div>
+<div class="field"><label for="trPriceHigh">Trendyol / rakip örnek fiyatı, en yüksek (₺)</label><input id="trPriceHigh" type="number" min="0" step=".01" inputmode="decimal"></div>
 <div class="field"><label for="localWholesale">Türkiye toptancı fiyatı (Merter/Laleli, ₺)</label><input id="localWholesale" type="number" min="0" step=".01" inputmode="decimal" placeholder="Karşılaştırma için"></div>
 <div class="field"><label for="competitors">Rakip satıcı sayısı (gözlem)</label><input id="competitors" type="number" min="0" inputmode="numeric"></div>
 <div class="field"><label for="reviews">Rakip yorum toplamı</label><input id="reviews" type="number" min="0" inputmode="numeric"></div>
@@ -88,9 +88,6 @@
 <div class="field"><label for="paymentFee">Ödeme komisyonu (%)</label><input id="paymentFee" type="number" min="0" max="100" step=".1" inputmode="decimal"></div>
 <div class="field"><label for="cac">Reklam maliyeti / sipariş (₺)</label><input id="cac" type="number" min="0" step=".01" inputmode="decimal"></div>
 <div class="field"><label for="ship">Kargo / adet (₺)</label><input id="ship" type="number" min="0" step=".01" inputmode="decimal"></div>
-<div class="field"><label for="mpPrice">Pazaryeri satış fiyatı (₺)</label><input id="mpPrice" type="number" min="0" step=".01" inputmode="decimal"></div>
-<div class="field"><label for="mpCommission">Pazaryeri komisyonu (%)</label><input id="mpCommission" type="number" min="0" max="100" step=".01" inputmode="decimal"></div>
-<div class="field"><label for="mpShip">Pazaryeri kargo + hizmet (₺)</label><input id="mpShip" type="number" min="0" step=".01" inputmode="decimal"></div>
 <div class="field"><label for="wholesalePrice">B2B toptan fiyat (₺/adet)</label><input id="wholesalePrice" type="number" min="0" step=".01" inputmode="decimal"></div>
 <div class="field"><label for="pack">Paketleme / adet (₺)</label><input id="pack" type="number" min="0" step=".01" inputmode="decimal"></div>
 <div class="field"><label for="returnRate">İade + kusur payı (%)</label><input id="returnRate" type="number" min="0" max="100" step=".1" inputmode="decimal"></div>
@@ -145,7 +142,7 @@
 <div class="grid" id="saleStats"></div>
 <div class="two" style="margin-top:12px"><div class="card"><h2 class="section">Satış kaydet</h2><form id="saleForm"><div class="formgrid f2">
 <div class="field full"><label for="sProduct">Ürün</label><select id="sProduct" required></select></div>
-<div class="field"><label for="sChannel">Kanal</label><select id="sChannel"><option value="site">Kendi site / sosyal</option><option value="pazaryeri">Pazaryeri</option><option value="toptan">B2B toptan</option></select></div>
+<div class="field"><label for="sChannel">Kanal</label><select id="sChannel"><option value="site">Kendi site / sosyal</option><option value="toptan">B2B toptan</option></select></div>
 <div class="field"><label for="sQty">Adet</label><input id="sQty" type="number" min="1" value="1" required inputmode="numeric"></div>
 <div class="field"><label for="sPrice">Birim satış fiyatı (₺)</label><input id="sPrice" type="number" min="0" step=".01" inputmode="decimal"></div>
 <div class="field"><label for="sDate">Tarih</label><input id="sDate" type="date"></div>
@@ -164,7 +161,7 @@
 <!-- AYARLAR -->
 <section id="settings" class="hide"><div class="card"><h2 class="section">Hesaplama ayarları</h2><div class="formgrid"><div class="field"><label for="freight">Depoya teslim (USD/kg, gümrük + vergi dahil)</label><input id="freight" type="number" step=".01" min="0" value="16"></div><div class="field"><label for="manualRate">USD/TRY</label><input id="manualRate" type="number" step=".0001" min="0"></div><div class="field"><label for="rateMode">Kur modu</label><select id="rateMode"><option value="auto">Otomatik referans</option><option value="manual">Manuel</option></select></div>
 <div class="field"><label for="leadTimeDays">Tedarik süresi (gün, sipariş → depo)</label><input id="leadTimeDays" type="number" min="0"></div><div class="field"><label for="safetyDays">Emniyet stoğu (gün)</label><input id="safetyDays" type="number" min="0"></div><div class="field"><label for="overstockDays">Fazla stok sınırı (gün)</label><input id="overstockDays" type="number" min="0"></div></div>
-<h3 class="section" style="font-size:14px;margin-top:14px">Varsayılan satış giderleri (yeni ürün ve hızlı hesap)</h3><div class="formgrid f4"><div class="field"><label for="dPaymentFee">Ödeme komisyonu (%)</label><input id="dPaymentFee" type="number" min="0" step=".1"></div><div class="field"><label for="dCac">Reklam / sipariş (₺)</label><input id="dCac" type="number" min="0"></div><div class="field"><label for="dShip">Kargo (₺)</label><input id="dShip" type="number" min="0"></div><div class="field"><label for="dPack">Paket (₺)</label><input id="dPack" type="number" min="0"></div><div class="field"><label for="dMpCommission">Pazaryeri komisyonu (%)</label><input id="dMpCommission" type="number" min="0" step=".01"></div><div class="field"><label for="dMpShip">Pazaryeri kargo + hizmet (₺)</label><input id="dMpShip" type="number" min="0"></div><div class="field"><label for="dReturnRate">İade + kusur payı (%)</label><input id="dReturnRate" type="number" min="0" step=".1"></div></div>
+<h3 class="section" style="font-size:14px;margin-top:14px">Varsayılan satış giderleri (yeni ürün ve hızlı hesap)</h3><div class="formgrid f4"><div class="field"><label for="dPaymentFee">Ödeme komisyonu (%)</label><input id="dPaymentFee" type="number" min="0" step=".1"></div><div class="field"><label for="dCac">Reklam / sipariş (₺)</label><input id="dCac" type="number" min="0"></div><div class="field"><label for="dShip">Kargo (₺)</label><input id="dShip" type="number" min="0"></div><div class="field"><label for="dPack">Paket (₺)</label><input id="dPack" type="number" min="0"></div><div class="field"><label for="dReturnRate">İade + kusur payı (%)</label><input id="dReturnRate" type="number" min="0" step=".1"></div></div>
 <button class="btn" style="margin-top:12px" data-action="saveSettings">Ayarları kaydet</button><p id="rateSource" class="sub"></p></div>
 <div class="card" style="margin-top:12px"><h2 class="section">Panel anahtarı</h2><p class="muted">Vercel girişi paneli zaten koruyor. Ek koruma için Vercel'de PANEL_TOKEN ortam değişkeni tanımlarsan panel bu anahtarı ister. Anahtar sadece bu cihazda saklanır.</p><div class="formgrid"><div class="field"><label for="panelToken">Anahtar</label><input id="panelToken" type="password" autocomplete="off"></div></div><div class="actions" style="margin-top:12px"><button class="btn" data-action="saveToken">Anahtarı kaydet</button><button class="btn secondary" data-action="clearToken">Bu cihazdan sil</button></div></div>
 <div class="card" style="margin-top:12px"><h2 class="section">Veri yedekleme</h2><div class="actions"><button class="btn secondary" data-action="backup">JSON yedeği indir</button><label class="btn secondary" for="restoreFile">Yedekten geri yükle</label><input id="restoreFile" class="hide" type="file" accept="application/json"></div><p class="sub">Veriler Vercel Blob özel depolamasında tutulur. Bulut bağlantısı çalışmazsa bu cihazdaki yerel kayıtlar yedek olarak kalır.</p></div></section>

@@ -16,7 +16,7 @@ const DAY = 864e5;
 const LS_DB = 'trade_db', LS_TOKEN = 'panel_token';
 const STATUSES = ['İletişim kurulmadı', 'Mesaj gönderildi', 'Fiyat listesi bekleniyor', 'Numune istendi', 'Görüşme yapıldı', 'Uygun tedarikçi', 'Uygun değil'];
 const STYPES = { 'tr-toptanci': 'TR toptancı', 'cn-uretici': 'Çin üretici', 'cn-araci': 'Çin aracı', 'belirsiz': 'Belirsiz' };
-const CHANNELS = { site: 'Kendi site / sosyal', pazaryeri: 'Pazaryeri', toptan: 'B2B toptan' };
+const CHANNELS = { site: 'Kendi site / sosyal', toptan: 'B2B toptan' };
 
 function toast(msg) {
   const t = $('toast'); t.textContent = msg; t.classList.remove('hide');
@@ -227,9 +227,9 @@ function renderMarket() {
   $('quickResult').innerHTML = q || 'Çin fiyatı, ağırlık ve satış fiyatı gir. Satış giderleri Ayarlar\'daki varsayılanlardan gelir.';
 }
 function quickCalc() {
-  const s = S(), china = C.n($('hChina').value), weight = C.n($('hWeight').value), price = C.n($('hPrice').value), mp = C.n($('hMp').value);
+  const s = S(), china = C.n($('hChina').value), weight = C.n($('hWeight').value), price = C.n($('hPrice').value);
   if (!(weight > 0 && price > 0) || !s.rate) return '';
-  const r = Q.quick({ china, weight, price, mpPrice: mp }, db.settings.saleDefaults, s);
+  const r = Q.quick({ china, weight, price }, db.settings.saleDefaults, s);
   const rows = r.channels.filter(c => c.key !== 'toptan').map(c => '<tr><td>' + esc(c.label) + '</td><td>' + money(c.price) + '</td><td class="' + (c.contrib >= 0 ? 'good' : 'bad') + '">' + money(c.contrib) + '</td><td>' + pct(c.margin) + '</td><td>' + money(c.breakEven) + '</td></tr>').join('');
   const verdict = !r.channels.some(c => c.contrib > 0) ? '<b class="bad">Bu fiyatlarla hiçbir kanalda kâr kalmıyor.</b>' : r.worst && r.worst.contrib > 0 ? '<b class="good">Kötümser senaryoda da kâr var: huniye eklemeye değer.</b>' : '<b>Normalde kâr var ama kötümser senaryoda zarar: fiyat ve alışı doğrula.</b>';
   return '<p>Gelmiş maliyet <b>' + money(r.landed) + '</b> (kilo payı ' + money(weight / 1000 * s.freight * s.rate) + '). ' + verdict + '</p><div class="tablewrap"><table class="evtable"><thead><tr><th>Kanal</th><th>Fiyat</th><th>Katkı</th><th>Marj</th><th>Başabaş</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
@@ -251,11 +251,11 @@ async function addFromSearch() {
   if (!name) return toast('Önce Türkçe ürün adını yaz.');
   const ex = db.products.find(p => Q.norm(p.name) === Q.norm(name));
   if (ex && !confirm('"' + ex.name + '" zaten katalogda. Yine de yeni kayıt açılsın mı?')) return;
-  const price = C.n($('hPrice').value), mp = C.n($('hMp').value);
+  const price = C.n($('hPrice').value);
   const p = C.migrateProduct({ id: uid(), name, stage: 1, stock: 0, ratings: {}, kwEn: $('qEn').value.trim(), kwZh: $('qZh').value.trim(), source: 'Pazar araması', researchDate: today(), updatedAt: new Date().toISOString(), ...db.settings.saleDefaults });
   if (C.n($('hChina').value)) p.china = C.n($('hChina').value);
   if (C.n($('hWeight').value)) p.weight = C.n($('hWeight').value);
-  if (price) { p.price = price; p.mpPrice = mp || price; }
+  if (price) p.price = price;
   if (C.n($('qMin').value)) p.trPriceLow = C.n($('qMin').value);
   if (C.n($('qMax').value)) p.trPriceHigh = C.n($('qMax').value);
   db.products.push(p);
@@ -265,19 +265,19 @@ async function saveSearch() {
   const tr = $('qTr').value.trim(); if (!tr && !$('qEn').value.trim()) return toast('Önce bir arama yaz.');
   const v = await ask('Aramayı kaydet', [{ id: 'note', label: 'Not (isteğe bağlı)', value: '' }]);
   if (!v) return;
-  db.searches.push({ id: uid(), tr, en: $('qEn').value.trim(), zh: $('qZh').value.trim(), min: C.n($('qMin').value), max: C.n($('qMax').value), china: C.n($('hChina').value), weight: C.n($('hWeight').value), price: C.n($('hPrice').value), mp: C.n($('hMp').value), note: v.note.slice(0, 300), date: new Date().toISOString() });
+  db.searches.push({ id: uid(), tr, en: $('qEn').value.trim(), zh: $('qZh').value.trim(), min: C.n($('qMin').value), max: C.n($('qMax').value), china: C.n($('hChina').value), weight: C.n($('hWeight').value), price: C.n($('hPrice').value), note: v.note.slice(0, 300), date: new Date().toISOString() });
   await commit('Arama kaydedildi.');
 }
 function loadSearch(id) {
   const x = db.searches.find(y => y.id === id); if (!x) return;
   setMarket(x.tr, x.en, x.zh);
-  $('qMin').value = x.min || ''; $('qMax').value = x.max || ''; $('hChina').value = x.china || ''; $('hWeight').value = x.weight || ''; $('hPrice').value = x.price || ''; $('hMp').value = x.mp || '';
+  $('qMin').value = x.min || ''; $('qMax').value = x.max || ''; $('hChina').value = x.china || ''; $('hWeight').value = x.weight || ''; $('hPrice').value = x.price || '';
   renderMarket(); $('qTr').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 function searchProduct(id) {
   const p = prod(id); if (!p) return;
   tab('search'); setMarket(p.name, p.kwEn, p.kwZh);
-  $('hChina').value = p.china || ''; $('hWeight').value = p.weight || ''; $('hPrice').value = p.price || ''; $('hMp').value = p.mpPrice || '';
+  $('hChina').value = p.china || ''; $('hWeight').value = p.weight || ''; $('hPrice').value = p.price || '';
   renderMarket(); $('qTr').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
@@ -381,7 +381,7 @@ function orderFor(id) {
 function moveFor(id) { tab('stock'); $('mProduct').value = id; $('mDate').value = today(); $('moveForm').scrollIntoView({ behavior: 'smooth' }); $('mQty').focus(); }
 
 // ----- Satışlar -----
-function channelPrice(p, ch) { return ch === 'pazaryeri' ? (p.mpPrice || p.price) : ch === 'toptan' ? (p.wholesalePrice || '') : (p.price || p.mpPrice); }
+function channelPrice(p, ch) { return ch === 'toptan' ? (p.wholesalePrice || '') : (p.price || ''); }
 function renderSales(s) {
   const v = $('sProduct').value; $('sProduct').innerHTML = productOptions(v);
   salePreview();
@@ -403,7 +403,7 @@ function salePreview() {
   if (!$('sPrice').value || $('sPrice').dataset.auto === '1') { $('sPrice').value = channelPrice(p, ch) || ''; $('sPrice').dataset.auto = '1'; }
   const price = C.n($('sPrice').value), q = C.n($('sQty').value) || 1;
   if (!price) { $('salePreview').textContent = 'Stok: ' + int(p.stock) + ' adet. Satış fiyatı gir.'; return; }
-  const c = C.channels({ ...p, price, mpPrice: price, wholesalePrice: price }, S()).find(x => x.key === ch);
+  const c = C.channels({ ...p, price, wholesalePrice: price }, S()).find(x => x.key === ch);
   const unit = price - c.cost - c.fixed - price * c.pct;
   $('salePreview').innerHTML = 'Stok: ' + int(p.stock) + ' adet · adet başı katkı <b class="' + (unit >= 0 ? 'good' : 'bad') + '">' + money(unit) + '</b> · toplam ' + money(unit * q);
 }
@@ -463,7 +463,7 @@ async function submitSupplier(e) {
 
 // ----- Ayarlar -----
 const SET_FIELDS = ['leadTimeDays', 'safetyDays', 'overstockDays'];
-const DEF_FIELDS = { dPaymentFee: 'paymentFee', dCac: 'cac', dShip: 'ship', dPack: 'pack', dMpCommission: 'mpCommission', dMpShip: 'mpShip', dReturnRate: 'returnRate' };
+const DEF_FIELDS = { dPaymentFee: 'paymentFee', dCac: 'cac', dShip: 'ship', dPack: 'pack', dReturnRate: 'returnRate' };
 function renderSettings() {
   $('rateSource').textContent = 'Kur kaynağı: ' + (fx.source || 'kayıtlı/manuel') + ' · Güncelleme: ' + (fx.updated || 'bilinmiyor');
   $('freight').value = db.settings.freight; $('manualRate').value = db.settings.rate || ''; $('rateMode').value = db.settings.mode;
@@ -480,7 +480,7 @@ async function saveSettings() {
 }
 
 // ---------------- Ürün kartı ----------------
-const NUM_FIELDS = ['china', 'weight', 'price', 'paymentFee', 'cac', 'ship', 'mpPrice', 'mpCommission', 'mpShip', 'wholesalePrice', 'pack', 'returnRate', 'moq', 'supplierCount', 'trPriceLow', 'trPriceHigh', 'localWholesale', 'competitors', 'reviews', 'variants', 'minStock'];
+const NUM_FIELDS = ['china', 'weight', 'price', 'paymentFee', 'cac', 'ship', 'wholesalePrice', 'pack', 'returnRate', 'moq', 'supplierCount', 'trPriceLow', 'trPriceHigh', 'localWholesale', 'competitors', 'reviews', 'variants', 'minStock'];
 const TEXT_FIELDS = ['sku', 'origin', 'source', 'researchDate', 'kwEn', 'kwZh', 'supplier', 'sampleStatus', 'compliance', 'location', 'decision', 'decisionNote', 'notes', 'photoPath'];
 
 function buildForm() {
@@ -540,7 +540,7 @@ function evaluate() {
   const r = C.ratings(p, s);
   for (const c of C.CRITERIA) if (c.auto) $('r_' + c.key).textContent = r[c.key] + '/5';
   if (!s.rate) { $('evaluation').textContent = 'Önce kuru güncelle veya Ayarlar\'dan manuel gir.'; return; }
-  if (!(p.china >= 0 && p.weight > 0) || !(p.price > 0 || p.mpPrice > 0 || p.wholesalePrice > 0)) { $('evaluation').innerHTML = '<div class="empty">Çin fiyatı, ağırlık ve en az bir satış fiyatı gir.</div>'; return; }
+  if (!(p.china >= 0 && p.weight > 0) || !(p.price > 0 || p.wholesalePrice > 0)) { $('evaluation').innerHTML = '<div class="empty">Çin fiyatı, ağırlık ve en az bir satış fiyatı gir.</div>'; return; }
   const sc = C.score(p, s), sug = C.suggest(p, s), table = C.scenarioTable(p, s);
   const cost = C.landed(p, s), kgShare = C.freightShare(p, s);
   const keys = table[1].channels.map(c => c.key);
@@ -663,7 +663,7 @@ async function restore() {
 }
 function exportCSV() {
   const s = S();
-  const cols = [['name', 'Ürün'], ['sku', 'SKU'], ['cat', 'Kategori'], ['stage', 'Aşama'], ['decision', 'Karar'], ['china', 'Çin USD'], ['weight', 'Gram'], ['price', 'Site fiyatı'], ['mpPrice', 'Pazaryeri fiyatı'], ['mpCommission', 'Komisyon %'], ['wholesalePrice', 'Toptan fiyat'], ['stock', 'Stok'], ['supplier', 'Tedarikçi'], ['source', 'Kaynak'], ['researchDate', 'Tarih'], ['notes', 'Notlar']];
+  const cols = [['name', 'Ürün'], ['sku', 'SKU'], ['cat', 'Kategori'], ['stage', 'Aşama'], ['decision', 'Karar'], ['china', 'Çin USD'], ['weight', 'Gram'], ['price', 'Site fiyatı'], ['trPriceLow', 'Örnek fiyat en düşük'], ['trPriceHigh', 'Örnek fiyat en yüksek'], ['wholesalePrice', 'Toptan fiyat'], ['stock', 'Stok'], ['supplier', 'Tedarikçi'], ['source', 'Kaynak'], ['researchDate', 'Tarih'], ['notes', 'Notlar']];
   const rows = [[...cols.map(c => c[1]), 'Gelmiş maliyet', 'Puan', 'Panel önerisi'].map(csvCell).join(';'), ...db.products.map(p => [...cols.map(c => p[c[0]]), Math.round(C.landed(p, s)), C.score(p, s).total, C.suggest(p, s).decision].map(csvCell).join(';'))];
   download('urun-katalogu-' + today() + '.csv', 'text/csv;charset=utf-8', '\ufeff' + rows.join('\n'));
 }
@@ -687,7 +687,7 @@ const actions = {
   newSupplier: () => { $('supplierForm').reset(); $('sid').value = ''; $('sname').focus(); $('supplierForm').scrollIntoView({ behavior: 'smooth' }); },
   toggleFilters: el => { const open = $('filterPanel').classList.toggle('hide') === false; el.setAttribute('aria-expanded', String(open)); },
   clearFilters: () => { for (const id of ['fCat', 'fStage', 'fDecision', 'fStock', 'fScore', 'fMargin', 'fContrib', 'fLanded', 'fWeight', 'fSample']) $(id).value = ''; $('fVerified').checked = false; $('fSort').value = 'score'; $('fDir').value = 'desc'; renderSearch(S()); },
-  searchThis: () => { const name = $('pname').value.trim(); if (!name) return toast('Önce ürün adını yaz.'); tab('search'); setMarket(name, $('kwEn').value, $('kwZh').value); $('hChina').value = $('china').value; $('hWeight').value = $('weight').value; $('hPrice').value = $('price').value; $('hMp').value = $('mpPrice').value; renderMarket(); },
+  searchThis: () => { const name = $('pname').value.trim(); if (!name) return toast('Önce ürün adını yaz.'); tab('search'); setMarket(name, $('kwEn').value, $('kwZh').value); $('hChina').value = $('china').value; $('hWeight').value = $('weight').value; $('hPrice').value = $('price').value; renderMarket(); },
   editProduct: el => editProduct(el.dataset.id), deleteProduct: el => deleteProduct(el.dataset.id), searchProduct: el => searchProduct(el.dataset.id),
   stageUp: el => moveStage(el.dataset.id, 1), stageDown: el => moveStage(el.dataset.id, -1),
   orderFor: el => orderFor(el.dataset.id), moveFor: el => moveFor(el.dataset.id), saleFor: el => saleFor(el.dataset.id),
@@ -720,7 +720,7 @@ on('photo', 'change', uploadPhoto); on('importFile', 'change', previewImport); o
 on('qCatalog', 'input', () => renderSearch(S())); on('filterPanel', 'input', () => renderSearch(S())); on('filterPanel', 'change', () => renderSearch(S()));
 on('qTr', 'input', () => { const t = Q.translate($('qTr').value); if (!$('qEn').dataset.manual) $('qEn').value = t.en; if (!$('qZh').dataset.manual) $('qZh').value = t.zh; $('qUnknown').textContent = t.unknown.length && !$('qZh').dataset.manual ? 'Çince karşılığı bulunamayan kelimeler: ' + t.unknown.join(', ') + '. Çince alanını elle düzeltebilirsin.' : ''; renderMarket(); });
 for (const id of ['qEn', 'qZh']) on(id, 'input', () => { $(id).dataset.manual = $(id).value ? '1' : ''; renderMarket(); });
-for (const id of ['qMin', 'qMax', 'hChina', 'hWeight', 'hPrice', 'hMp']) on(id, 'input', renderMarket);
+for (const id of ['qMin', 'qMax', 'hChina', 'hWeight', 'hPrice']) on(id, 'input', renderMarket);
 on('stockFilter', 'change', () => renderStock(S())); on('stockQuery', 'input', () => renderStock(S())); on('moveFilter', 'change', () => renderStock(S()));
 on('mType', 'change', () => { document.querySelector('label[for="mQty"]').textContent = $('mType').value === 'duzeltme' ? 'Sayılan adet (yeni stok)' : 'Adet'; });
 for (const id of ['oProduct', 'oQty', 'oUnit', 'oKg']) on(id, 'input', orderPreview);

@@ -37,7 +37,7 @@ export function recordSale(db, p, { channelKey, qty, price, date, note }, s, uid
   const q = Math.trunc(C.n(qty));
   if (q < 1) throw Error('Adet en az 1 olmalı');
   if (q > C.n(p.stock)) throw Error('Stokta ' + C.n(p.stock) + ' adet var');
-  const ch = C.channels({ ...p, price: p.price || price, mpPrice: p.mpPrice || price, wholesalePrice: p.wholesalePrice || price }, s).find(c => c.key === channelKey);
+  const ch = C.channels({ ...p, price: p.price || price, wholesalePrice: p.wholesalePrice || price }, s).find(c => c.key === channelKey);
   if (!ch) throw Error('Kanal bulunamadı');
   const unitPrice = C.n(price) || ch.price;
   const unitProfit = unitPrice - ch.cost - ch.fixed - unitPrice * ch.pct;

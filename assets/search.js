@@ -51,7 +51,7 @@ export function searchLinks({ tr = '', en = '', zh = '', min = 0, max = 0 } = {}
   const price = min > 0 || max > 0 ? `${Math.round(min) || 0}-${Math.round(max) || '*'}` : '';
   const groups = [];
   if (q) {
-    groups.push({ title: 'Türkiye pazaryerleri (çok satan sıralı)', links: [
+    groups.push({ title: 'Türkiye örnek fiyatlar (çok satan sıralı, sadece fiyat referansı)', links: [
       ['Trendyol', `https://www.trendyol.com/sr?q=${plus(q)}&sst=BEST_SELLER${price ? '&prc=' + price.replace('*', '') : ''}`],
       ['Hepsiburada', `https://www.hepsiburada.com/ara?q=${plus(q)}&siralama=coksatan`],
       ['Amazon Türkiye', `https://www.amazon.com.tr/s?k=${plus(q)}`],
@@ -130,7 +130,7 @@ export function searchCatalog(products, q, f = {}, s, ctx = {}) {
 }
 
 /** Hızlı fırsat hesabı: katalog dışı bir fikir için kanal katkıları. defaults: ayarlardaki satış giderleri. */
-export function quick({ china, weight, price, mpPrice }, defaults, s) {
-  const p = { china, weight, price, mpPrice: mpPrice || price, ...defaults };
+export function quick({ china, weight, price }, defaults, s) {
+  const p = { china, weight, price, ...defaults };
   return { landed: C.landed(p, s), channels: C.channels(p, s), worst: C.best(C.channels(p, s, C.SCENARIOS.kotumser)) };
 }
